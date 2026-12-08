@@ -1,0 +1,76 @@
+name: Daml CI
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches:
+      - dev
+
+permissions:
+  contents: read
+
+jobs:
+  daml:
+    name: dpm build & test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK
+        uses: actions/setup-java@c1e323688fd81a25caa38c78aa6df2d33d3e20d9 # v4.8.0
+        with:
+          distribution: temurin
+          # Temurin 21.0.13.1+2, in the Adoptium semver form that setup-java matches.
+          java-version: "21.0.13+100000002.0.LTS"
+
+      # The dpm SDK tarball of the SDK version in every daml.yaml, checked by
+      # sha256. Same source and hash as the NTT Canton CI.
+      - name: Install dpm and the Daml SDK
+        env:
+          DAML_SDK_VERSION: "3.7.3"
+          DPM_SDK_TARBALL_SHA256: 73bd3d5e1ad656a2cd89b7c4e122495fd68acd5b84db4a91c5aefb9a2ddeb2e2
+        run: |
+          set -eu
+          tarball="dpm-${DAML_SDK_VERSION}-linux-amd64.tar.gz"
+          curl -fsSL --max-time 1800 -o "$RUNNER_TEMP/$tarball" \
+            "https://artifactregistry.googleapis.com/download/v1/projects/da-images/locations/europe/repositories/public-generic/files/dpm-sdk:${DAML_SDK_VERSION}:${tarball}:download?alt=media"
+          echo "$DPM_SDK_TARBALL_SHA256  $RUNNER_TEMP/$tarball" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/dpm-sdk"
+          tar xzf "$RUNNER_TEMP/$tarball" -C "$RUNNER_TEMP/dpm-sdk" --strip-components 1
+          "$RUNNER_TEMP/dpm-sdk/bin/dpm" bootstrap "$RUNNER_TEMP/dpm-sdk"
+          echo "$HOME/.dpm/bin" >> "$GITHUB_PATH"
+          test "$("$HOME/.dpm/bin/dpm" version --active)" = "$DAML_SDK_VERSION"
+          for daml_yaml in tokens/cip0056/daml.yaml tokens/cip0056-test/daml.yaml; do
+            test "$(sed -n 's/^sdk-version: //p' "$daml_yaml")" = "$DAML_SDK_VERSION"
+          done
+
+      - name: Build all packages
+        run: dpm build --all
+
+      - name: Print token-cip0056 main package id and DAR sha256
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          token_dars=(tokens/cip0056/.daml/dist/token-cip0056-*.dar)
+          if [[ "${#token_dars[@]}" -ne 1 ]]; then
+            echo "error: tokens/cip0056/.daml/dist holds ${#token_dars[@]} DARs, expected 1" >&2
+            exit 1
+          fi
+          main_package_id="$(dpm damlc inspect-dar --json "${token_dars[0]}" | jq -r .main_package_id)"
+          dar_sha256="$(sha256sum "${token_dars[0]}" | cut -d' ' -f1)"
+          echo "DAR: ${token_dars[0]}"
+          echo "main package id: $main_package_id"
+          echo "sha256: $dar_sha256"
+          {
+            echo "### token-cip0056"
+            echo "- DAR: \`${token_dars[0]}\`"
+            echo "- main package id: \`$main_package_id\`"
+            echo "- sha256: \`$dar_sha256\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Run token-cip0056 Daml tests
+        working-directory: ./tokens/cip0056-test
+        run: dpm test

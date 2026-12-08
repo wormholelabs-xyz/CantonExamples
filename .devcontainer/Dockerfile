@@ -29,13 +29,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
   wget \
   && apt-get clean && rm -rf /var/lib/apt/lists/*
 
-# Install Eclipse Temurin JDK 17: required by dpm and the Daml SDK toolchain
-# (Canton runs on the JVM). Every daml.yaml in this repo pins sdk-version
-# 3.5.1, which this JDK satisfies.
+# Eclipse Temurin JDK 21: required by the Daml SDK 3.7.3 toolchain, as in the
+# NTT Canton CI.
 RUN mkdir -p /etc/apt/keyrings && \
   wget -qO - https://packages.adoptium.net/artifactory/api/gpg/key/public | gpg --dearmor -o /etc/apt/keyrings/adoptium.gpg && \
   echo "deb [signed-by=/etc/apt/keyrings/adoptium.gpg] https://packages.adoptium.net/artifactory/deb $(awk -F= '/^VERSION_CODENAME/{print $2}' /etc/os-release) main" > /etc/apt/sources.list.d/adoptium.list && \
-  apt-get update && apt-get install -y --no-install-recommends temurin-17-jdk && \
+  apt-get update && apt-get install -y --no-install-recommends temurin-21-jdk && \
   apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Ensure default node user has access to /usr/local/share
@@ -107,11 +106,11 @@ USER node
 RUN curl -fsSL https://bun.com/install | bash -s "bun-v1.4.4"
 
 # Install dpm (Digital Asset's Daml package manager) and pin the SDK version
-# every daml.yaml in this repo declares. Same installer used by the source
-# repo's canton CI job (see native-token-transfers .github/workflows/canton.yml).
+# every daml.yaml in this repo declares. CI installs the same SDK from a
+# sha256-pinned tarball (.github/workflows/daml.yml).
 ENV PATH="/home/node/.dpm/bin:${PATH}"
 RUN curl -fsSL https://get.digitalasset.com/install/install.sh | sh && \
-  dpm install 3.5.1
+  dpm install 3.7.3
 
 # Fix zsh locale
 RUN sed -i "s/export LANG='en_US\.UTF-8'/export LANG='C.utf8'/g; s/export LC_ALL='en_US\.UTF-8'/export LC_ALL='C.utf8'/g" ~/.zshrc
