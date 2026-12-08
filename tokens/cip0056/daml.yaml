@@ -3,15 +3,15 @@
 # interfaces -- `BurnMintFactory`, `TransferFactory`, `AllocationFactory` --
 # plus the `Coin` holding template they produce. Templates only, no
 # daml-script, so it can be uploaded to a participant.
-sdk-version: 3.5.1
+sdk-version: 3.7.3
 name: token-cip0056
-version: 0.2.0
+version: 0.3.0
 source: daml
 dependencies:
   - daml-prim
   - daml-stdlib
 build-options:
-  # Daml-LF 2.3 (Protocol Version 35).
+  # Daml-LF 2.3 (Protocol Versions 36 and 37).
   - --target=2.3
 data-dependencies:
   - ../../dars/splice-api-token-holding-v1-1.0.0.dar

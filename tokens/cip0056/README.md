@@ -6,6 +6,21 @@ singleton, multi-instrument coin registry that implements the
 directly, so any conforming wallet or counterparty can mint, transfer, and
 allocate the coin without a per-token wrapper.
 
+## Release
+
+| Field | Value |
+| --- | --- |
+| Version | `0.3.0` |
+| Daml SDK | `3.7.3` |
+| Daml-LF target | `2.3` |
+| Main package id | `10b1612151b417b17832368cd1d9bc99e0dba52c7ca842b671f44b2d6216862c` |
+| DAR sha256 | `45b2b9c0062af2ca9b7d6c4227726e7f2215ad34da71cd8a893f370674a1ada1` |
+
+`dpm build --all` writes the DAR to
+`tokens/cip0056/.daml/dist/token-cip0056-0.3.0.dar`. CI prints its main
+package id and sha256 for comparison with this table.
+Version 0.3.0 has no `upgrades:` baseline. No network runs an earlier version.
+
 ## Shape
 
 One `CoinFactory` contract, signed by a single `admin` party, is created
@@ -60,7 +75,7 @@ fields and confirms every debit path rejects it.
 `tokens/cip0056` is templates only -- no `daml-script` -- so it can be
 uploaded to a participant as-is. `tokens/cip0056-test` carries the
 daml-script scenarios and data-depends on the production package's built DAR
-(`../cip0056/.daml/dist/token-cip0056-0.2.0.dar`). This keeps test code and
+(`../cip0056/.daml/dist/token-cip0056-0.3.0.dar`). This keeps test code and
 the `daml-script` dependency out of the uploadable artifact.
 
 ## Layering constraints (why CIP0112 can't just reuse these templates)
