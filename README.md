@@ -40,13 +40,13 @@ cd tokens/cip0056-test && dpm test
 
 CI (`.github/workflows/daml.yml`) runs the same build and the
 `tokens/cip0056-test` suite on each pull request and on each push to `dev`.
-It also prints the main package id and the sha256 of the `token-cip0056` DAR.
+It also prints the main package id and the sha256 of the `wormhole-ntt-token` DAR.
 
 ## Audit scope
 
 | Path | Scope |
 | --- | --- |
-| `tokens/cip0056` | In scope. This is the `token-cip0056` package that NTT vendors. |
+| `tokens/cip0056` | In scope. This is the `wormhole-ntt-token` package that NTT vendors. |
 | `tokens/cip0056-test` | Evidence. The Daml Script tests for `tokens/cip0056`. |
 | `dars/*.dar` | Out of scope. These are the Splice Token Standard API DARs, copied verbatim from a Splice release. `dars/README.md` gives their sha256. |
 | Open pull requests #3 (`cip0112`) and #6 (metadata service) | Out of scope. They are examples and are not part of the release. |

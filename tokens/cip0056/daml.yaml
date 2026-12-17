@@ -4,7 +4,7 @@
 # plus the `Coin` holding template they produce. Templates only, no
 # daml-script, so it can be uploaded to a participant.
 sdk-version: 3.7.3
-name: token-cip0056
+name: wormhole-ntt-token
 version: 0.3.0
 source: daml
 dependencies:

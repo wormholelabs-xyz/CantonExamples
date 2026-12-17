@@ -1,4 +1,4 @@
-# token-cip0056
+# wormhole-ntt-token
 
 A minimal example of Canton's Splice Token Standard v1 (CIP-0056): a
 singleton, multi-instrument coin registry that implements the
@@ -17,7 +17,7 @@ allocate the coin without a per-token wrapper.
 | DAR sha256 | `45b2b9c0062af2ca9b7d6c4227726e7f2215ad34da71cd8a893f370674a1ada1` |
 
 `dpm build --all` writes the DAR to
-`tokens/cip0056/.daml/dist/token-cip0056-0.3.0.dar`. CI prints its main
+`tokens/cip0056/.daml/dist/wormhole-ntt-token-0.3.0.dar`. CI prints its main
 package id and sha256 for comparison with this table.
 Version 0.3.0 has no `upgrades:` baseline. No network runs an earlier version.
 
@@ -48,7 +48,7 @@ long-lived contract.
 Standard, so there is no dedicated field for "does the receiver have a
 standing preapproval." Instead, the caller passes the `TransferPreapproval`
 contract id through `ExtraArgs.context.values`, keyed by
-`transferPreapprovalContextKey` (`"token-cip0056.transferPreapprovalCid"`,
+`transferPreapprovalContextKey` (`"wormhole-ntt-token.transferPreapprovalCid"`,
 defined in `Token.CIP0056.CoinTransfer`). `lookupTransferPreapprovalCid`
 decodes it defensively: if the key is absent, or the value isn't the
 expected `AV_ContractId`, the transfer falls back to the pending path
@@ -75,7 +75,7 @@ fields and confirms every debit path rejects it.
 `tokens/cip0056` is templates only -- no `daml-script` -- so it can be
 uploaded to a participant as-is. `tokens/cip0056-test` carries the
 daml-script scenarios and data-depends on the production package's built DAR
-(`../cip0056/.daml/dist/token-cip0056-0.3.0.dar`). This keeps test code and
+(`../cip0056/.daml/dist/wormhole-ntt-token-0.3.0.dar`). This keeps test code and
 the `daml-script` dependency out of the uploadable artifact.
 
 ## Layering constraints (why CIP0112 can't just reuse these templates)

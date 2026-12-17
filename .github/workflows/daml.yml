@@ -50,11 +50,11 @@ jobs:
       - name: Build all packages
         run: dpm build --all
 
-      - name: Print token-cip0056 main package id and DAR sha256
+      - name: Print wormhole-ntt-token main package id and DAR sha256
         run: |
           set -euo pipefail
           shopt -s nullglob
-          token_dars=(tokens/cip0056/.daml/dist/token-cip0056-*.dar)
+          token_dars=(tokens/cip0056/.daml/dist/wormhole-ntt-token-*.dar)
           if [[ "${#token_dars[@]}" -ne 1 ]]; then
             echo "error: tokens/cip0056/.daml/dist holds ${#token_dars[@]} DARs, expected 1" >&2
             exit 1
@@ -65,12 +65,12 @@ jobs:
           echo "main package id: $main_package_id"
           echo "sha256: $dar_sha256"
           {
-            echo "### token-cip0056"
+            echo "### wormhole-ntt-token"
             echo "- DAR: \`${token_dars[0]}\`"
             echo "- main package id: \`$main_package_id\`"
             echo "- sha256: \`$dar_sha256\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Run token-cip0056 Daml tests
+      - name: Run wormhole-ntt-token Daml tests
         working-directory: ./tokens/cip0056-test
         run: dpm test
